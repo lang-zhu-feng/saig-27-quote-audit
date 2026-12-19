@@ -1,0 +1,18 @@
+第 27 题《物料清单和报价自动核算》实操片段
+
+操作实录.mp4，67.95 秒，1280 × 720，20 fps，H.264，yuv420p，无音轨。Edge 两个分别登录的独立账号，在本题隔离 SQLite 库中录制连续浏览器画面。输入为自拟资料，未录登录页或凭据。使用 Playwright 连续捕获 630 帧 JPEG，按时间间隔送入 FFmpeg。成片转为限定色域后完整解码 1359 帧。
+
+剪辑参考
+00–15 秒　核价员录入项目及约定税率 7.5%，依次导入展陈点位计划、物料单价表和展陈报价单，预览后保存。
+15–38 秒　核对原始表格，查看同点位两种画布的数量区别，逐项更正行金额、单价、数量、漏点和大写。
+38–47 秒　指定复核账号并提交，切至另一独立会话查看收到的送审消息。
+47–59 秒　复核人检索二层服务台，查看计划、价表及补录的报价行，填写意见后通过。
+59–68 秒　核价员刷新回查、下载并选回通过版 CSV 校验，查看明细与整单大小写。
+
+实现与证据
+app.js 的 dataView、mappingView、send 负责输入，core.js 的 api 请求 /api/preview、/api/check、/api/save。base.py 的 Handler.do_POST 处理会话和事务，server.py 的 api、csv_read、mapped、save 管理列映射、原件和版本。engine.py 的 audit、calc、total 核对面积、价格、税率，money.py 的 upper 与 parse_upper 核对大写。
+app.js 的 difference、issueList 及 forms.js 的 confirmEdit 调用 /api/correct，engine.py 的 correct 只修复选中项并再次核算。workflow.js 的 traceView 通过 /api/trace 对照原行。forms.js 的 pointDirectory、bindDirectory 检索位置。
+workflow.js 的 move、poll、mailbox 连接 /api/submit、/api/inbox、/api/opened、/api/decide。handoff.py 的 transition 与 mailbox 写入和读取交接记录。accounts.py 的 permission 与 recipient 校验项目归属和指定复核人。
+app.js 的 download、retrieve 及 workflow.js 的 bindFlow 连接 /api/export、/api/load、/api/verify。server.py 重新生成对应已通过版，对比原文件字节。
+SQLite 表包括 accounts、sessions、ownership、project、uploaded、batch、rawlines、pricebook、calculated、changes、handoff、activity。
+录制库查得 6 版，V6 已通过。5 个独立问题和 4 个联动提示归零，未税 170.03 元，整单税额 12.75 元，含税 182.78 元，大写人民币壹佰捌拾贰元柒角捌分。另一次回归测试包含 V6 退回和 V7 重提，与本片分开记录。
